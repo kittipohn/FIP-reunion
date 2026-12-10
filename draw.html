@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIP 10th · Lucky Draw</title>
+<meta name="claude:search" content="หน้าจอสุ่มรางวัล Lucky Draw สำหรับฉายขึ้นจอใหญ่ในงานคืนสู่เหย้า ผู้ควบคุมเลือกรางวัล กดสุ่ม รายชื่อหมุนแล้วหยุดที่ผู้โชคดี พร้อมพลุกระดาษ โทนดำแดงทอง raffle, prize draw, random name picker">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Noto+Serif+Thai:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Stage: black damask → wine, gold rules and type, ivory name card */
+:root{--scarlet:#A3172C;--wine:#5E1220;--gold:#B8913F;--gold2:#D9B86A;--champ:#E4D3AA;--ivory:#FBF8F2;--ink:#2A1A1C}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:var(--ivory);font:16px/1.5 'Noto Sans Thai',system-ui,sans-serif;overflow:hidden;
+  background:radial-gradient(80% 70% at 50% 45%,#5A0206 0%,#2E0103 55%,#0A0505 100%)}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;inset:0 0 auto 0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;z-index:5}
+.brand{font:500 .78rem 'Playfair Display',serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gold2)}
+.tools{display:flex;align-items:center;gap:8px}
+.chip{font-size:.85rem;color:var(--champ);padding:6px 12px;border:1px solid rgba(217,184,106,.35);border-radius:99px;white-space:nowrap}
+.ibtn{background:rgba(255,255,255,.06);border:1px solid rgba(217,184,106,.35);color:var(--champ);border-radius:10px;padding:6px 12px;font-size:.85rem}
+.ibtn:hover{background:rgba(217,184,106,.15)}
+.demo{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);background:var(--champ);color:var(--wine);font-size:.78rem;padding:4px 12px;border-radius:99px;z-index:6}
+</style>
+<header class="top">
+  <div class="brand">FIP 10th Anniversary Reunion</div>
+  <div class="tools">
+    <span class="chip" id="poolChip">กำลังโหลด…</span>
+    <button class="ibtn" id="listBtn" type="button">ผู้โชคดี</button>
+    <button class="ibtn" id="reloadBtn" type="button" title="โหลดรายชื่อใหม่">โหลดใหม่</button>
+    <button class="ibtn" id="fsBtn" type="button" title="เต็มจอ">เต็มจอ</button>
+  </div>
+</header>
+<div class="demo" id="demoBar" hidden>โหมดตัวอย่าง: รายชื่อและรางวัลเป็นข้อมูลสมมติ</div>
+
+<style>
+.stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 24px 40px;text-align:center}
+.title{font:400 clamp(3rem,8vw,6.5rem)/1 'Pinyon Script',cursive;color:#F1E6D2;margin:0;text-shadow:0 4px 30px rgba(0,0,0,.4)}
+.prizes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 6px;max-width:1100px}
+.pz{background:rgba(0,0,0,.25);border:1px solid rgba(217,184,106,.3);color:var(--champ);border-radius:99px;padding:6px 14px;font-size:.88rem}
+.pz b{color:var(--gold2);font-weight:600;margin-left:6px}
+.pz.on{background:linear-gradient(180deg,#E6C77C,var(--gold));color:#2A0306;border-color:transparent}
+.pz.on b{color:#2A0306}
+.pz.done{opacity:.4;text-decoration:line-through}
+.prize-now{margin:14px 0 0}
+.prize-now .k{font:500 .75rem 'Playfair Display',serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold2)}
+.prize-now h2{font:700 clamp(1.6rem,3.6vw,2.8rem)/1.25 'Noto Serif Thai',serif;margin:4px 0 0;color:var(--ivory)}
+.prize-now p{margin:4px 0 0;color:var(--champ);font-size:clamp(.95rem,1.6vw,1.2rem)}
+</style>
+<main class="stage">
+  <h1 class="title">Lucky Draw</h1>
+  <div class="prizes" id="prizes"></div>
+  <div class="prize-now"><div class="k">Prize</div><h2 id="prizeName">–</h2><p id="prizeMeta"></p></div>
+
+<style>
+.card{position:relative;margin:26px 0 0;width:min(900px,92vw);min-height:clamp(200px,30vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#FBF8F2,#EFE5D2);color:var(--ink);border-radius:6px;padding:40px 28px 34px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.card::before{content:"";position:absolute;inset:10px;border:1.5px solid var(--gold);pointer-events:none}
+.card::after{content:"";position:absolute;inset:15px;border:1px solid rgba(184,145,63,.4);pointer-events:none}
+.roll{font:700 clamp(2.2rem,6vw,4.8rem)/1.15 'Noto Serif Thai',serif;color:var(--wine);word-break:break-word}
+.roll.spin{filter:blur(.6px);opacity:.85}
+.sub{font-size:clamp(1rem,2vw,1.5rem);color:#6B5457;margin-top:8px;min-height:1.5em}
+.ref{display:inline-block;margin-top:12px;font:700 clamp(1rem,1.8vw,1.3rem) 'Playfair Display',serif;letter-spacing:.12em;color:var(--scarlet);border:1.5px dashed var(--gold);padding:4px 14px;border-radius:8px}
+.idle{font:italic 500 clamp(1.2rem,2.4vw,1.8rem) 'Playfair Display',serif;color:#8C7376}
+.card.win{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.94)}100%{transform:scale(1)}}
+.congrats{font:400 clamp(1.6rem,3.4vw,2.6rem)/1 'Pinyon Script',cursive;color:var(--gold);margin-bottom:6px}
+</style>
+  <section class="card" id="card" aria-live="polite">
+    <div class="idle" id="idle">กดปุ่มสุ่ม หรือกด Space</div>
+    <div id="result" hidden>
+      <div class="congrats" id="congrats" hidden>Congratulations</div>
+      <div class="roll" id="roll"></div>
+      <div class="sub" id="sub"></div>
+      <div class="ref" id="ref" hidden></div>
+    </div>
+  </section>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.big{border:0;border-radius:99px;padding:16px 42px;font-weight:700;font-size:clamp(1rem,1.8vw,1.25rem);transition:transform .1s}
+.big:active{transform:scale(.97)}
+.big.gold{background:linear-gradient(180deg,#F0D48A,var(--gold));color:#2A0306;box-shadow:0 10px 30px -8px rgba(217,184,106,.6)}
+.big.ghost{background:transparent;color:var(--champ);border:1.5px solid rgba(228,211,170,.5)}
+.big:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin-top:12px;min-height:1.4em;color:#FFB4B4;font-size:.95rem}
+.keys{margin-top:6px;font-size:.78rem;color:rgba(228,211,170,.55)}
+</style>
+  <div class="ctrl">
+    <button class="big gold" id="drawBtn" type="button">สุ่มรางวัล</button>
+    <button class="big ghost" id="absentBtn" type="button" hidden>ไม่อยู่ในงาน · สุ่มใหม่</button>
+    <button class="big ghost" id="nextBtn" type="button" hidden>รับรางวัลแล้ว · ถัดไป</button>
+  </div>
+  <div class="msg" id="msg" role="alert"></div>
+  <div class="keys">Space = สุ่ม / ถัดไป · ← → = เปลี่ยนรางวัล</div>
+</main>
+
+<style>
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,90vw);background:#140405;border-left:1px solid rgba(217,184,106,.25);transform:translateX(100%);transition:transform .25s;z-index:8;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 10px}
+.drawer h3{margin:0;font:700 1.1rem 'Noto Serif Thai',serif;color:var(--gold2)}
+.wl{list-style:none;margin:0;padding:0 18px 18px;overflow:auto;flex:1}
+.wl li{padding:10px 0;border-bottom:1px solid rgba(217,184,106,.15);font-size:.9rem}
+.wl b{display:block;color:var(--ivory)}
+.wl span{color:var(--champ);font-size:.82rem}
+.wl .abs b{text-decoration:line-through;color:#9B8A86}
+</style>
+<aside class="drawer" id="drawer" aria-label="รายชื่อผู้โชคดี">
+  <header><h3>ผู้โชคดี</h3><button class="ibtn" id="closeList" type="button">ปิด</button></header>
+  <ul class="wl" id="wl"></ul>
+</aside>
+<canvas id="fx" style="position:fixed;inset:0;pointer-events:none;z-index:4"></canvas>
+
+<script>
+(function(){
+  var KEY = (function(k){ return k.indexOf('<' + '?') === 0 ? decodeURIComponent(location.hash.slice(1)) : k; })('<?!= key ?>');
+  var API_URL = 'https://script.google.com/macros/s/AKfycbzZ2Apzu-Eb6Q-USdQK50aBhNugfQdiwUcK_7Lvg_jVmryyYstMw5LLu6S5dSe64_u8/exec';
+  var isGAS = typeof google !== 'undefined' && google.script && google.script.run;
+  var DEMO = !isGAS && (location.protocol === 'file:' || /[?&]demo\b/.test(location.search) || !/github\.io$|^localhost$/.test(location.hostname));
+  function post(body){
+    return fetch(API_URL, { method:'POST', credentials:'omit', redirect:'follow', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify(body) })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { pool:[], prizes:[], winners:[] }, cur = 0, busy = false, lastRow = 0;
+
+  /* ---------- API ---------- */
+  var demo = (function(){
+    var first = ['ณัฐ','ปภาวิน','ธนกร','พิมพ์ชนก','ศุภวิชญ์','กมลชนก','ภูริ','อรวรรณ','ชยพล','วรินทร','ธีรภัทร','ณิชา','กันตพงศ์','ปวีณา','สิรวิชญ์','มนัสนันท์'];
+    var last = ['ใจดี','ศรีสุข','วงศ์ทอง','บุญมา','แสงอรุณ','รัตนกุล','ทองดี','สุขสวัสดิ์'];
+    var nick = ['บอส','ฝน','แบงค์','มิว','ต้น','พลอย','เจ','แพร','ไอซ์','นุ่น','เก่ง','ปุยฝ้าย'];
+    var pool = [];
+    for (var i = 0; i < 60; i++) pool.push({ ref:'FIP10-' + ('000' + (i + 1)).slice(-4), name:first[i % first.length] + ' ' + last[(i * 3) % last.length], nickname:nick[(i * 5) % nick.length], cohort:i % 5 === 0 ? 'นักศึกษา ปี ' + (1 + i % 4) : 'ศิษย์เก่า รุ่น ' + (1 + i % 10) });
+    var s = { pool:pool, prizes:[{name:'รางวัลตัวอย่าง A',sponsor:'ผู้สนับสนุนตัวอย่าง',qty:3,won:0},{name:'รางวัลตัวอย่าง B',sponsor:'ผู้สนับสนุนตัวอย่าง',qty:2,won:0},{name:'รางวัลใหญ่ตัวอย่าง',sponsor:'ผู้สนับสนุนตัวอย่าง',qty:1,won:0}], winners:[] };
+    var rows = 1;
+    return {
+      getDrawState: function(){ return JSON.parse(JSON.stringify(s)); },
+      drawWinner: function(k, prize){
+        var p = s.prizes.filter(function(x){ return x.name === prize; })[0];
+        if (p.won >= p.qty) return { ok:false, error:'รางวัลนี้แจกครบแล้ว' };
+        var i = Math.floor(Math.random() * s.pool.length), w = s.pool.splice(i, 1)[0];
+        p.won++; rows++;
+        s.winners.unshift({ row:rows, prize:p.name, sponsor:p.sponsor, ref:w.ref, name:w.name, nickname:w.nickname, cohort:w.cohort, status:'ได้รับรางวัล' });
+        return { ok:true, winner:w, row:rows, state:JSON.parse(JSON.stringify(s)) };
+      },
+      markAbsent: function(k, row){
+        s.winners.forEach(function(w){ if (w.row === row && w.status === 'ได้รับรางวัล'){ w.status = 'สละสิทธิ์'; s.prizes.forEach(function(p){ if (p.name === w.prize) p.won--; }); } });
+        return JSON.parse(JSON.stringify(s));
+      }
+    };
+  })();
+  function api(fn){
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (isGAS) return new Promise(function(res, rej){ var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn].apply(r, args); });
+    if (!DEMO){
+      var body = { action:fn, key:args[0] };
+      if (fn === 'drawWinner') body.prize = args[1];
+      if (fn === 'markAbsent') body.row = args[1];
+      return post(body).then(function(r){ if (r && r.ok === false && r.error === 'ไม่มีสิทธิ์') throw new Error('key'); return r; });
+    }
+    return new Promise(function(res){ setTimeout(function(){ res(demo[fn].apply(null, args)); }, 500); });
+  }
+  if (DEMO) $('demoBar').hidden = false;
+  if (!isGAS && !DEMO && !KEY){ document.body.innerHTML = '<p style="padding:40px;font-size:1.1rem">ลิงก์ไม่ครบ ต้องมีรหัสต่อท้าย เช่น draw.html#รหัส</p>'; return; }
+
+  /* ---------- แสดงผล ---------- */
+  function remaining(p){ return Math.max(0, p.qty - p.won); }
+  function render(){
+    var n = state.pool.length;
+    $('poolChip').textContent = 'ผู้มีสิทธิ์ ' + n + ' คน' + (state.requireCheckin ? ' · เฉพาะที่เช็กอิน' : '');
+    var box = $('prizes'); box.textContent = '';
+    state.prizes.forEach(function(p, i){
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'pz' + (i === cur ? ' on' : '') + (remaining(p) === 0 ? ' done' : '');
+      b.textContent = p.name; var c = document.createElement('b'); c.textContent = remaining(p) + '/' + p.qty; b.appendChild(c);
+      b.addEventListener('click', function(){ if (!busy){ cur = i; resetCard(); render(); } });
+      box.appendChild(b);
+    });
+    var p = state.prizes[cur];
+    $('prizeName').textContent = p ? p.name : 'ยังไม่มีรางวัล · เพิ่มในแท็บ Prizes';
+    $('prizeMeta').textContent = p ? (p.sponsor ? 'สนับสนุนโดย ' + p.sponsor + ' · ' : '') + 'เหลือ ' + remaining(p) + ' จาก ' + p.qty + ' รางวัล' : '';
+    $('drawBtn').disabled = busy || !p || remaining(p) === 0 || n === 0;
+
+    var wl = $('wl'); wl.textContent = '';
+    if (!state.winners.length){ var e = document.createElement('li'); e.textContent = 'ยังไม่มีผู้โชคดี'; wl.appendChild(e); }
+    state.winners.forEach(function(w){
+      var li = document.createElement('li'); if (w.status !== 'ได้รับรางวัล') li.className = 'abs';
+      var b = document.createElement('b'); b.textContent = w.name + (w.nickname ? ' (' + w.nickname + ')' : '');
+      var s = document.createElement('span'); s.textContent = w.prize + ' · ' + w.cohort + ' · ' + w.ref + (w.status !== 'ได้รับรางวัล' ? ' · ' + w.status : '');
+      li.appendChild(b); li.appendChild(s); wl.appendChild(li);
+    });
+  }
+  function load(){
+    $('msg').textContent = '';
+    return api('getDrawState', KEY).then(function(s){ state = s; if (cur >= s.prizes.length) cur = 0; render(); })
+      .catch(function(e){ $('msg').textContent = e && e.message === 'key' ? 'รหัสในลิงก์ไม่ถูกต้อง' : 'โหลดข้อมูลไม่สำเร็จ ลองกดโหลดใหม่'; });
+  }
+  function resetCard(){
+    $('idle').hidden = false; $('result').hidden = true; $('congrats').hidden = true; $('ref').hidden = true;
+    $('card').classList.remove('win');
+    $('drawBtn').hidden = false; $('absentBtn').hidden = true; $('nextBtn').hidden = true;
+  }
+
+  /* ---------- สุ่ม ---------- */
+  function spinTo(fetchWinner){
+    busy = true; render(); $('msg').textContent = '';
+    $('idle').hidden = true; $('result').hidden = false; $('congrats').hidden = true; $('ref').hidden = true;
+    $('drawBtn').hidden = true; $('absentBtn').hidden = true; $('nextBtn').hidden = true;
+    var roll = $('roll'), sub = $('sub'), names = state.pool.length ? state.pool : [{ name:'…', cohort:'' }];
+    roll.classList.add('spin');
+    var t0 = Date.now(), MIN = 4200, result = null, failed = null;
+    fetchWinner().then(function(r){ result = r; }).catch(function(e){ failed = e || {}; });
+    (function tick(){
+      var el = Date.now() - t0, done = el >= MIN && (result || failed);
+      if (done){ return finish(); }
+      var pick = names[Math.floor(Math.random() * names.length)];
+      roll.textContent = pick.name; sub.textContent = pick.cohort;
+      var delay = el < 2500 ? 55 : Math.min(320, 55 + (el - 2500) / 6);
+      setTimeout(tick, delay);
+    })();
+    function finish(){
+      roll.classList.remove('spin'); busy = false;
+      if (failed || !result || !result.ok){
+        $('msg').textContent = (result && result.error) || 'สุ่มไม่สำเร็จ ลองอีกครั้ง';
+        resetCard(); return load();
+      }
+      var w = result.winner; lastRow = result.row; state = result.state;
+      $('congrats').hidden = false;
+      roll.textContent = w.nickname ? w.nickname : w.name;
+      sub.textContent = (w.nickname ? w.name + ' · ' : '') + w.cohort;
+      $('ref').textContent = w.ref; $('ref').hidden = false;
+      $('card').classList.remove('win'); void $('card').offsetWidth; $('card').classList.add('win');
+      $('absentBtn').hidden = false; $('nextBtn').hidden = false;
+      render(); confetti();
+    }
+  }
+  function draw(){
+    var p = state.prizes[cur]; if (busy || !p || remaining(p) === 0) return;
+    spinTo(function(){ return api('drawWinner', KEY, p.name); });
+  }
+  function absent(){
+    if (busy) return; var p = state.prizes[cur];
+    busy = true;
+    api('markAbsent', KEY, lastRow).then(function(s){ state = s; busy = false; spinTo(function(){ return api('drawWinner', KEY, p.name); }); })
+      .catch(function(){ busy = false; $('msg').textContent = 'บันทึกไม่สำเร็จ ลองอีกครั้ง'; });
+  }
+  function next(){
+    resetCard();
+    var p = state.prizes[cur];
+    if (p && remaining(p) === 0){
+      for (var i = 1; i <= state.prizes.length; i++){ var j = (cur + i) % state.prizes.length; if (remaining(state.prizes[j]) > 0){ cur = j; break; } }
+    }
+    render();
+  }
+
+  $('drawBtn').addEventListener('click', draw);
+  $('absentBtn').addEventListener('click', absent);
+  $('nextBtn').addEventListener('click', next);
+  $('reloadBtn').addEventListener('click', function(){ if (!busy) load(); });
+  $('listBtn').addEventListener('click', function(){ $('drawer').classList.toggle('open'); });
+  $('closeList').addEventListener('click', function(){ $('drawer').classList.remove('open'); });
+  $('fsBtn').addEventListener('click', function(){
+    try { var d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen()).catch(function(){ $('msg').textContent = 'เบราว์เซอร์ไม่อนุญาตเต็มจอ กด F11 แทนได้'; }); }
+    catch(e){ $('msg').textContent = 'เบราว์เซอร์ไม่อนุญาตเต็มจอ กด F11 แทนได้'; }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.tagName === 'BUTTON' && e.code === 'Space') e.preventDefault();
+    if (e.code === 'Space'){ e.preventDefault(); if (!$('nextBtn').hidden) next(); else if (!$('drawBtn').hidden) draw(); }
+    if (!busy && $('nextBtn').hidden && state.prizes.length){
+      if (e.code === 'ArrowRight'){ cur = (cur + 1) % state.prizes.length; render(); }
+      if (e.code === 'ArrowLeft'){ cur = (cur - 1 + state.prizes.length) % state.prizes.length; render(); }
+    }
+  });
+
+  /* ---------- พลุกระดาษ ---------- */
+  var cv = $('fx'), cx = cv.getContext('2d'), parts = [], raf = 0;
+  function size(){ cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener('resize', size); size();
+  function confetti(){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cols = ['#D9B86A','#F0D48A','#A3172C','#FBF8F2','#B8913F'];
+    for (var i = 0; i < 180; i++) parts.push({ x:cv.width / 2 + (Math.random() - .5) * 200, y:cv.height * .45, vx:(Math.random() - .5) * 16, vy:-Math.random() * 16 - 4, s:4 + Math.random() * 6, r:Math.random() * 6, vr:(Math.random() - .5) * .3, c:cols[i % cols.length], life:0 });
+    if (!raf) raf = requestAnimationFrame(step);
+  }
+  function step(){
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(function(p){ return p.life < 200 && p.y < cv.height + 20; });
+    parts.forEach(function(p){
+      p.life++; p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+    });
+    raf = parts.length ? requestAnimationFrame(step) : 0;
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
